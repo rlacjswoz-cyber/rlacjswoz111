@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중3 수학 - 이차함수 탐구 시뮬레이터</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter & Nanum Gothic) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Nanum Gothic', sans-serif;
+        }
+        /* Custom styling for slider thumbs to make them highly touch-interactive */
+        input[type="range"]::-webkit-slider-thumb {
+            pointer-events: auto;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4F46E5;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 네비게이션 헤더 -->
+    <header class="bg-indigo-600 text-white shadow-md py-4 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <span class="bg-white text-indigo-600 font-bold px-3 py-1 rounded-full text-sm">중3 수학</span>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">이차함수 $y = ax^2 + bx + c$ 그래프 시뮬레이터</h1>
+            </div>
+            <p class="text-xs sm:text-sm text-indigo-100 font-medium">슬라이더를 움직여 그래프의 변화를 관찰해 보세요!</p>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 왼쪽 패널: 컨트롤러 및 상태 표시기 -->
+        <section class="lg:col-span-4 flex flex-col gap-6">
+            
+            <!-- 슬라이더 컨트롤러 카드 -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-indigo-500 rounded-full"></span>
+                    계수 조정하기
+                </h2>
+                
+                <!-- 슬라이더 A -->
+                <div class="mb-5">
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="slider-a" class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                            <span class="inline-block w-6 h-6 text-center leading-6 rounded bg-red-100 text-red-700 font-bold text-xs">a</span>
+                            이차항의 계수 (폭과 방향)
+                        </label>
+                        <span id="val-a" class="text-sm font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">1.0</span>
+                    </div>
+                    <input type="range" id="slider-a" min="-4.0" max="4.0" step="0.1" value="1.0" 
+                           class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                    <div class="flex justify-between text-[10px] text-slate-400 px-1 mt-1">
+                        <span>-4.0 (위로 볼록)</span>
+                        <span class="text-red-500 font-bold">0 제외</span>
+                        <span>4.0 (아래로 볼록)</span>
+                    </div>
+                </div>
+
+                <!-- 슬라이더 B -->
+                <div class="mb-5">
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="slider-b" class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                            <span class="inline-block w-6 h-6 text-center leading-6 rounded bg-emerald-100 text-emerald-700 font-bold text-xs">b</span>
+                            일차항의 계수 (축의 위치)
+                        </label>
+                        <span id="val-b" class="text-sm font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">0.0</span>
+                    </div>
+                    <input type="range" id="slider-b" min="-6.0" max="6.0" step="0.1" value="0.0" 
+                           class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                    <div class="flex justify-between text-[10px] text-slate-400 px-1 mt-1">
+                        <span>-6.0</span>
+                        <span>0.0 (축이 y축)</span>
+                        <span>6.0</span>
+                    </div>
+                </div>
+
+                <!-- 슬라이더 C -->
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="slider-c" class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                            <span class="inline-block w-6 h-6 text-center leading-6 rounded bg-blue-100 text-blue-700 font-bold text-xs">c</span>
+                            상수항 (y절편)
+                        </label>
+                        <span id="val-c" class="text-sm font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">0.0</span>
+                    </div>
+                    <input type="range" id="slider-c" min="-6.0" max="6.0" step="0.1" value="0.0" 
+                           class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                    <div class="flex justify-between text-[10px] text-slate-400 px-1 mt-1">
+                        <span>-6.0</span>
+                        <span>0.0 (원점 지남)</span>
+                        <span>6.0</span>
+                    </div>
+                </div>
+
+                <!-- 옵션 제어 요소들 -->
+                <div class="pt-4 border-t border-slate-100 flex flex-col gap-3">
+                    <label class="relative flex items-center cursor-pointer select-none">
+                        <input type="checkbox" id="checkbox-trace" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                        <span class="ml-3 text-sm font-semibold text-slate-700">이전 그래프 흔적 남기기 (회색)</span>
+                    </label>
+
+                    <div class="flex gap-2 mt-2">
+                        <button id="btn-clear-trace" class="flex-1 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
+                            🧹 흔적 지우기
+                        </button>
+                        <button id="btn-reset" class="flex-1 py-2 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
+                            🔄 초기 상태로
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 그래프의 특징 표시기 카드 -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex-1">
+                <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-emerald-500 rounded-full"></span>
+                    그래프 분석 데이터
+                </h2>
+
+                <div class="space-y-4">
+                    <!-- 현재 식 요약 -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                        <p class="text-xs text-slate-500 font-semibold mb-1">현재 이차함수 식</p>
+                        <p id="formula-text" class="text-lg font-extrabold text-slate-800 tracking-wide font-mono"></p>
+                    </div>
+
+                    <!-- 꼭짓점 좌표 -->
+                    <div class="flex justify-between items-center p-3 rounded-xl bg-red-50/50 border border-red-100/80">
+                        <span class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+                            꼭짓점 좌표
+                        </span>
+                        <span id="info-vertex" class="font-mono font-extrabold text-red-600 text-base">(_, _)</span>
+                    </div>
+
+                    <!-- 대칭축 방정식 -->
+                    <div class="flex justify-between items-center p-3 rounded-xl bg-amber-50/50 border border-amber-100/80">
+                        <span class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-2.5 h-0.5 bg-amber-500 inline-block border-t border-dashed border-amber-500"></span>
+                            대칭축의 방정식
+                        </span>
+                        <span id="info-axis" class="font-mono font-extrabold text-amber-600 text-base">x = _</span>
+                    </div>
+
+                    <!-- y절편 -->
+                    <div class="flex justify-between items-center p-3 rounded-xl bg-blue-50/50 border border-blue-100/80">
+                        <span class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
+                            y절편 (y축과의 교점)
+                        </span>
+                        <span id="info-yintercept" class="font-mono font-extrabold text-blue-600 text-base">(0, _)</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 오른쪽 패널: 메인 그래프 화면 -->
+        <section class="lg:col-span-8 flex flex-col gap-6">
+            
+            <!-- Canvas 컨테이너 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col flex-1 min-h-[450px] lg:min-h-[550px] relative">
+                
+                <!-- 화면 제어 버튼 / 눈금 안내 -->
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
+                        <span class="text-xs font-bold text-slate-600">실시간 수학 실험실</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs bg-slate-100 py-1 px-2.5 rounded-lg text-slate-500">
+                        <span>줌(Zoom) 범위:</span>
+                        <button id="btn-zoom-in" class="px-2 py-0.5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold rounded border border-slate-200 transition-colors">+</button>
+                        <button id="btn-zoom-out" class="px-2 py-0.5 bg-white hover:bg-slate-50 text-slate-700 font-extrabold rounded border border-slate-200 transition-colors">-</button>
+                    </div>
+                </div>
+
+                <!-- 실제 그릴 Canvas 공간 -->
+                <div class="relative flex-1 bg-slate-900 rounded-xl overflow-hidden shadow-inner border border-slate-800">
+                    <canvas id="graph-canvas" class="absolute inset-0 w-full h-full block cursor-crosshair"></canvas>
+                    
+                    <!-- 호버 좌표 표시 오버레이 -->
+                    <div id="coordinate-tooltip" class="absolute top-3 left-3 bg-slate-800/90 text-white text-xs font-mono py-1 px-2.5 rounded-md pointer-events-none border border-slate-700 hidden">
+                        마우스 위치: (0.00, 0.00)
+                    </div>
+                </div>
+
+                <!-- 범례(Legend) -->
+                <div class="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-slate-500 justify-center">
+                    <div class="flex items-center gap-1.5">
+                        <span class="inline-block w-4 h-0.5 bg-indigo-500"></span>
+                        <span>현재 이차함수 그래프</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="inline-block w-3 h-3 bg-red-500 rounded-full"></span>
+                        <span>꼭짓점</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="inline-block w-4 h-0.5 border-t border-dashed border-red-400"></span>
+                        <span>대칭축</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="inline-block w-4 h-0.5 bg-slate-400"></span>
+                        <span>이전 그래프 잔상</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- 하단 질문 카드 (수업 연계 토론용) -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-8 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <span class="text-xl">💡</span>
+                수업 시간에 생각해볼 질문 (스스로 관찰해 보세요)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-indigo-50/50 p-5 rounded-xl border border-indigo-100/50">
+                    <div class="flex items-start gap-3">
+                        <span class="bg-indigo-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                        <div>
+                            <h4 class="font-bold text-indigo-900 text-sm mb-1">이차항의 계수 a의 값 변화</h4>
+                            <p class="text-slate-600 text-xs leading-relaxed">
+                                슬라이더 <span class="font-bold text-red-600">a</span>를 양수에서 음수로 바꿀 때 그래프의 모양(볼록한 방향)과, 그 절대값이 커지거나 작아질 때 그래프의 폭은 어떻게 변하는지 관찰해 봅시다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-emerald-50/50 p-5 rounded-xl border border-emerald-100/50">
+                    <div class="flex items-start gap-3">
+                        <span class="bg-emerald-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                        <div>
+                            <h4 class="font-bold text-emerald-900 text-sm mb-1">계수 b의 변화와 꼭짓점의 궤적</h4>
+                            <p class="text-slate-600 text-xs leading-relaxed">
+                                '이전 그래프 흔적 남기기'를 체크한 후, <span class="font-bold text-red-600">a</span>와 <span class="font-bold text-blue-600">c</span>는 고정하고 <span class="font-bold text-emerald-600">b</span>만 좌우로 조작해 보세요. 이때 꼭짓점들이 그리는 숨겨진 도형의 궤적은 어떤 모양을 띠고 있나요?
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-center text-slate-400 text-xs mt-6">© 2026 중3 수학 교실 - 이차함수 가상 실험 도구</p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM 요소 참조
+        const canvas = document.getElementById('graph-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        const sliderA = document.getElementById('slider-a');
+        const sliderB = document.getElementById('slider-b');
+        const sliderC = document.getElementById('slider-c');
+        
+        const valA = document.getElementById('val-a');
+        const valB = document.getElementById('val-b');
+        const valC = document.getElementById('val-c');
+        
+        const formulaText = document.getElementById('formula-text');
+        const infoVertex = document.getElementById('info-vertex');
+        const infoAxis = document.getElementById('info-axis');
+        const infoYIntercept = document.getElementById('info-yintercept');
+        
+        const checkboxTrace = document.getElementById('checkbox-trace');
+        const btnClearTrace = document.getElementById('btn-clear-trace');
+        const btnReset = document.getElementById('btn-reset');
+        
+        const btnZoomIn = document.getElementById('btn-zoom-in');
+        const btnZoomOut = document.getElementById('btn-zoom-out');
+        const coordinateTooltip = document.getElementById('coordinate-tooltip');
+
+        // 상태 변수 정의
+        let state = {
+            a: 1.0,
+            b: 0.0,
+            c: 0.0,
+            scale: 40, // 1단위당 픽셀 크기
+            traces: [], // 이전 그래프 파라미터 저장소 (최대 30개)
+            maxTraces: 30
+        };
+
+        // 캔버스 크기 조정 함수
+        function resizeCanvas() {
+            const rect = canvas.parentNode.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            draw();
+        }
+
+        // 논리적 십자 축 원점 기준 화면 변환 헬퍼 함수
+        function getCanvasCoords(x, y) {
+            const centerX = canvas.width / (2 * window.devicePixelRatio);
+            const centerY = canvas.height / (2 * window.devicePixelRatio);
+            return {
+                x: centerX + x * state.scale,
+                y: centerY - y * state.scale
+            };
+        }
+
+        // 화면 좌표를 논리적 그래프 좌표로 역변환 (툴팁용)
+        function getLogicalCoords(canvasX, canvasY) {
+            const centerX = canvas.width / (2 * window.devicePixelRatio);
+            const centerY = canvas.height / (2 * window.devicePixelRatio);
+            return {
+                x: (canvasX - centerX) / state.scale,
+                y: (centerY - canvasY) / state.scale
+            };
+        }
+
+        // 메인 그리기 루틴
+        function draw() {
+            const w = canvas.width / window.devicePixelRatio;
+            const h = canvas.height / window.devicePixelRatio;
+            
+            // 캔버스 초기화 (완전한 어두운 네이비 계열 배경)
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, w, h);
+
+            // 격자 눈금 및 축 그리기
+            drawGrid(w, h);
+
+            // 1. 흔적(이전 그래프들) 그리기
+            if (checkboxTrace.checked) {
+                state.traces.forEach((tr, index) => {
+                    // 최근 흔적일수록 더 선명하게 처리
+                    const opacity = (index + 1) / state.traces.length * 0.25;
+                    drawQuadraticCurve(tr.a, tr.b, tr.c, `rgba(148, 163, 184, ${opacity})`, 1.5);
+                });
+            }
+
+            // 2. 현재 상태의 이차함수 그리기
+            drawQuadraticCurve(state.a, state.b, state.c, '#6366f1', 3);
+
+            // 3. 주요 기하학 요소 표시 (대칭축, 꼭짓점)
+            drawKeyFeatures();
+        }
+
+        // 그리드선 그리기
+        function drawGrid(w, h) {
+            const centerX = w / 2;
+            const centerY = h / 2;
+            
+            ctx.strokeStyle = '#1e293b'; 
+            ctx.lineWidth = 1;
+
+            // 세로선 그리기 (x값 양쪽으로 뻗어나감)
+            const xLimit = Math.ceil(centerX / state.scale);
+            for (let i = -xLimit; i <= xLimit; i++) {
+                const screenX = centerX + i * state.scale;
+                ctx.beginPath();
+                ctx.moveTo(screenX, 0);
+                ctx.lineTo(screenX, h);
+                ctx.stroke();
+
+                // x축 눈금 숫자 (0 제외)
+                if (i !== 0) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '10px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(i, screenX, centerY + 15);
+                }
+            }
+
+            // 가로선 그리기 (y값 양쪽으로 뻗어나감)
+            const yLimit = Math.ceil(centerY / state.scale);
+            for (let i = -yLimit; i <= yLimit; i++) {
+                const screenY = centerY - i * state.scale;
+                ctx.beginPath();
+                ctx.moveTo(0, screenY);
+                ctx.lineTo(w, screenY);
+                ctx.stroke();
+
+                // y축 눈금 숫자 (0 제외)
+                if (i !== 0) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '10px monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(i, centerX - 8, screenY + 4);
+                }
+            }
+
+            // 메인 X축과 Y축 강조선
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            
+            // X축
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(w, centerY);
+            ctx.stroke();
+
+            // Y축
+            ctx.beginPath();
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, h);
+            ctx.stroke();
+
+            // 원점 표기
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px monospace';
+            ctx.fillText('0', centerX - 8, centerY + 15);
+        }
+
+        // 임의의 a,b,c 계수를 가진 이차함수 실선 그리기
+        function drawQuadraticCurve(a, b, c, color, thickness) {
+            const w = canvas.width / window.devicePixelRatio;
+            
+            ctx.strokeStyle = color;
+            ctx.lineWidth = thickness;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+
+            let first = true;
+            // 화면 왼쪽 끝부터 오른쪽 끝까지 모든 픽셀단위 x를 변환하여 그리기
+            for (let screenX = 0; screenX <= w; screenX += 2) {
+                const logical = getLogicalCoords(screenX, 0);
+                const xVal = logical.x;
+                // 함수 계산: y = ax^2 + bx + c
+                const yVal = a * xVal * xVal + b * xVal + c;
+                
+                const drawPos = getCanvasCoords(xVal, yVal);
+                
+                // 화면 밖을 과도하게 벗어나지 않게 제어하면서 그리기
+                if (drawPos.y >= -100 && drawPos.y <= canvas.height / window.devicePixelRatio + 100) {
+                    if (first) {
+                        ctx.moveTo(screenX, drawPos.y);
+                        first = false;
+                    } else {
+                        ctx.lineTo(screenX, drawPos.y);
+                    }
+                }
+            }
+            ctx.stroke();
+        }
+
+        // 꼭짓점, 대칭축을 그래프에 강조 그리기
+        function drawKeyFeatures() {
+            const a = state.a;
+            const b = state.b;
+            const c = state.c;
+
+            // 꼭짓점 좌표 수학적 계산
+            // x_v = -b / (2a)
+            // y_v = a * (x_v)^2 + b * (x_v) + c
+            const vx = -b / (2 * a);
+            const vy = a * vx * vx + b * vx + c;
+            
+            const vertexPos = getCanvasCoords(vx, vy);
+            const h = canvas.height / window.devicePixelRatio;
+
+            // 1. 대칭축 점선 그리기 (빨간색 투명 점선)
+            const axisX = vertexPos.x;
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 5]); // 점선 패턴 정의
+            ctx.beginPath();
+            ctx.moveTo(axisX, 0);
+            ctx.lineTo(axisX, h);
+            ctx.stroke();
+            ctx.setLineDash([]); // 점선 패턴 원복
+
+            // 2. 꼭짓점 점(Dot) 찍기
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(vertexPos.x, vertexPos.y, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 꼭짓점 외부 흰색 링 효과로 눈에 띄게 만들기
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(vertexPos.x, vertexPos.y, 6, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 3. 꼭짓점 좌표 텍스트 오버레이 그리기
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+            ctx.shadowBlur = 4;
+            const label = `꼭짓점 (${vx.toFixed(2)}, ${vy.toFixed(2)})`;
+            ctx.fillText(label, vertexPos.x + 10, vertexPos.y - 10);
+            ctx.shadowBlur = 0; // 그림자 제거
+        }
+
+        // 분석 정보 텍스트 패널 업데이트
+        function updateUI() {
+            // 계수 출력값 동기화 (숫자가 양수인 경우 플러스 기호는 제거)
+            valA.textContent = state.a.toFixed(1);
+            valB.textContent = state.b.toFixed(1);
+            valC.textContent = state.c.toFixed(1);
+
+            // 1. 식 조립 생성 (한국어로 직관적으로 읽을 수 있게 구성)
+            // 예: a = 1, b = 0, c = 0 이면 "y = x²" 로 깔끔하게 출력되게 예외처리
+            let aTerm = '';
+            if (state.a === 1) aTerm = 'x²';
+            else if (state.a === -1) aTerm = '-x²';
+            else aTerm = `${state.a.toFixed(1)}x²`;
+
+            let bTerm = '';
+            if (state.b > 0) {
+                bTerm = ` + ${state.b.toFixed(1)}x`;
+            } else if (state.b < 0) {
+                bTerm = ` - ${Math.abs(state.b).toFixed(1)}x`;
+            }
+
+            let cTerm = '';
+            if (state.c > 0) {
+                cTerm = ` + ${state.c.toFixed(1)}`;
+            } else if (state.c < 0) {
+                cTerm = ` - ${Math.abs(state.c).toFixed(1)}`;
+            }
+
+            formulaText.textContent = `y = ${aTerm}${bTerm}${cTerm}`;
+
+            // 2. 꼭짓점 데이터 계산
+            const vx = -state.b / (2 * state.a);
+            const vy = state.a * vx * vx + state.b * vx + state.c;
+            infoVertex.textContent = `(${vx.toFixed(2)}, ${vy.toFixed(2)})`;
+
+            // 3. 대칭축의 방정식
+            infoAxis.textContent = `x = ${vx.toFixed(2)}`;
+
+            // 4. y절편
+            infoYIntercept.textContent = `(0, ${state.c.toFixed(2)})`;
+        }
+
+        // 슬라이더를 옮기기 직전에 현재 수치를 잔상 배열에 고정 보관
+        function pushTrace() {
+            if (!checkboxTrace.checked) return;
+            
+            // 중복된 잔상 축적 방지
+            if (state.traces.length > 0) {
+                const last = state.traces[state.traces.length - 1];
+                if (last.a === state.a && last.b === state.b && last.c === state.c) {
+                    return;
+                }
+            }
+
+            state.traces.push({ a: state.a, b: state.b, c: state.c });
+            if (state.traces.length > state.maxTraces) {
+                state.traces.shift(); // 한계 용량 넘으면 옛날 것부터 제거
+            }
+        }
+
+        // 이벤트 바인딩 함수
+        function initEvents() {
+            // 슬라이더 변경 감지
+            const sliders = [sliderA, sliderB, sliderC];
+            
+            sliders.forEach(slider => {
+                // drag 시작할 때의 파라미터를 잔상으로 박제
+                slider.addEventListener('mousedown', pushTrace);
+                slider.addEventListener('touchstart', pushTrace);
+
+                slider.addEventListener('input', (e) => {
+                    let value = parseFloat(e.target.value);
+                    
+                    if (e.target.id === 'slider-a') {
+                        // 중학 수학에서 이차항의 계수 a는 0이 아니어야 함
+                        if (value === 0) {
+                            // 0일 때 아주 미세한 양수 또는 음수로 팅김처리하여 직선 방지
+                            value = e.target.value > 0 ? 0.1 : -0.1;
+                        }
+                        state.a = value;
+                    } else if (e.target.id === 'slider-b') {
+                        state.b = value;
+                    } else if (e.target.id === 'slider-c') {
+                        state.c = value;
+                    }
+
+                    updateUI();
+                    draw();
+                });
+            });
+
+            // 흔적 지우기 버튼
+            btnClearTrace.addEventListener('click', () => {
+                state.traces = [];
+                draw();
+            });
+
+            // 초기화 버튼
+            btnReset.addEventListener('click', () => {
+                state.a = 1.0;
+                state.b = 0.0;
+                state.c = 0.0;
+                state.traces = [];
+                
+                sliderA.value = 1.0;
+                sliderB.value = 0.0;
+                sliderC.value = 0.0;
+
+                updateUI();
+                draw();
+            });
+
+            // 줌 인/아웃 핸들러
+            btnZoomIn.addEventListener('click', () => {
+                state.scale = Math.min(state.scale + 8, 120);
+                draw();
+            });
+            btnZoomOut.addEventListener('click', () => {
+                state.scale = Math.max(state.scale - 8, 15);
+                draw();
+            });
+
+            // 마우스 호버 실시간 좌표 가이드 시스템 구현
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const mouseX = e.clientX - rect.left;
+                const mouseY = e.clientY - rect.top;
+
+                const logical = getLogicalCoords(mouseX, mouseY);
+                
+                coordinateTooltip.style.left = `${mouseX + 15}px`;
+                coordinateTooltip.style.top = `${mouseY + 15}px`;
+                coordinateTooltip.innerText = `좌표: (${logical.x.toFixed(2)}, ${logical.y.toFixed(2)})`;
+                coordinateTooltip.classList.remove('hidden');
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                coordinateTooltip.classList.add('hidden');
+            });
+
+            // 창 크기 조절 대응
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        // 초기 구동
+        window.onload = function() {
+            resizeCanvas();
+            updateUI();
+            initEvents();
+        };
+    </script>
+</body>
+</html>
